@@ -6727,23 +6727,23 @@ var Matrix4 = class _Matrix4 {
   	 * @param {boolean} [reversedDepth=false] - Whether to use a reversed depth.
   	 * @return {Matrix4} A reference to this matrix.
   	 */
-  makePerspective(left, right, top, bottom, near4, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
+  makePerspective(left, right, top, bottom, near5, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
     const te = this.elements;
-    const x = 2 * near4 / (right - left);
-    const y = 2 * near4 / (top - bottom);
+    const x = 2 * near5 / (right - left);
+    const y = 2 * near5 / (top - bottom);
     const a = (right + left) / (right - left);
     const b = (top + bottom) / (top - bottom);
     let c, d;
     if (reversedDepth) {
-      c = near4 / (far - near4);
-      d = far * near4 / (far - near4);
+      c = near5 / (far - near5);
+      d = far * near5 / (far - near5);
     } else {
       if (coordinateSystem === WebGLCoordinateSystem) {
-        c = -(far + near4) / (far - near4);
-        d = -2 * far * near4 / (far - near4);
+        c = -(far + near5) / (far - near5);
+        d = -2 * far * near5 / (far - near5);
       } else if (coordinateSystem === WebGPUCoordinateSystem) {
-        c = -far / (far - near4);
-        d = -far * near4 / (far - near4);
+        c = -far / (far - near5);
+        d = -far * near5 / (far - near5);
       } else {
         throw new Error("THREE.Matrix4.makePerspective(): Invalid coordinate system: " + coordinateSystem);
       }
@@ -6780,7 +6780,7 @@ var Matrix4 = class _Matrix4 {
   	 * @param {boolean} [reversedDepth=false] - Whether to use a reversed depth.
   	 * @return {Matrix4} A reference to this matrix.
   	 */
-  makeOrthographic(left, right, top, bottom, near4, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
+  makeOrthographic(left, right, top, bottom, near5, far, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
     const te = this.elements;
     const x = 2 / (right - left);
     const y = 2 / (top - bottom);
@@ -6788,15 +6788,15 @@ var Matrix4 = class _Matrix4 {
     const b = -(top + bottom) / (top - bottom);
     let c, d;
     if (reversedDepth) {
-      c = 1 / (far - near4);
-      d = far / (far - near4);
+      c = 1 / (far - near5);
+      d = far / (far - near5);
     } else {
       if (coordinateSystem === WebGLCoordinateSystem) {
-        c = -2 / (far - near4);
-        d = -(far + near4) / (far - near4);
+        c = -2 / (far - near5);
+        d = -(far + near5) / (far - near5);
       } else if (coordinateSystem === WebGPUCoordinateSystem) {
-        c = -1 / (far - near4);
-        d = -near4 / (far - near4);
+        c = -1 / (far - near5);
+        d = -near5 / (far - near5);
       } else {
         throw new Error("THREE.Matrix4.makeOrthographic(): Invalid coordinate system: " + coordinateSystem);
       }
@@ -9313,11 +9313,11 @@ var Fog = class _Fog {
    * @param {number} [near=1] - The minimum distance to start applying fog.
    * @param {number} [far=1000] - The distance at which fog reaches full density.
    */
-  constructor(color, near4 = 1, far = 1e3) {
+  constructor(color, near5 = 1, far = 1e3) {
     this.isFog = true;
     this.name = "";
     this.color = new Color(color);
-    this.near = near4;
+    this.near = near5;
     this.far = far;
   }
   /**
@@ -25531,13 +25531,13 @@ var PerspectiveCamera = class extends Camera {
    * @param {number} [near=0.1] - The camera's near plane.
    * @param {number} [far=2000] - The camera's far plane.
    */
-  constructor(fov2 = 50, aspect2 = 1, near4 = 0.1, far = 2e3) {
+  constructor(fov2 = 50, aspect2 = 1, near5 = 0.1, far = 2e3) {
     super();
     this.isPerspectiveCamera = true;
     this.type = "PerspectiveCamera";
     this.fov = fov2;
     this.zoom = 1;
-    this.near = near4;
+    this.near = near5;
     this.far = far;
     this.focus = 10;
     this.aspect = aspect2;
@@ -25714,8 +25714,8 @@ var PerspectiveCamera = class extends Camera {
    * camera properties.
    */
   updateProjectionMatrix() {
-    const near4 = this.near;
-    let top = near4 * Math.tan(DEG2RAD * 0.5 * this.fov) / this.zoom;
+    const near5 = this.near;
+    let top = near5 * Math.tan(DEG2RAD * 0.5 * this.fov) / this.zoom;
     let height3 = 2 * top;
     let width = this.aspect * height3;
     let left = -0.5 * width;
@@ -25728,8 +25728,8 @@ var PerspectiveCamera = class extends Camera {
       height3 *= view.height / fullHeight;
     }
     const skew = this.filmOffset;
-    if (skew !== 0) left += near4 * skew / this.getFilmWidth();
-    this.projectionMatrix.makePerspective(left, left + width, top, top - height3, near4, this.far, this.coordinateSystem, this.reversedDepth);
+    if (skew !== 0) left += near5 * skew / this.getFilmWidth();
+    this.projectionMatrix.makePerspective(left, left + width, top, top - height3, near5, this.far, this.coordinateSystem, this.reversedDepth);
     this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
   }
   toJSON(meta) {
@@ -25920,7 +25920,7 @@ var OrthographicCamera = class extends Camera {
    * @param {number} [near=0.1] - The camera's near plane.
    * @param {number} [far=2000] - The camera's far plane.
    */
-  constructor(left = -1, right = 1, top = 1, bottom = -1, near4 = 0.1, far = 2e3) {
+  constructor(left = -1, right = 1, top = 1, bottom = -1, near5 = 0.1, far = 2e3) {
     super();
     this.isOrthographicCamera = true;
     this.type = "OrthographicCamera";
@@ -25930,7 +25930,7 @@ var OrthographicCamera = class extends Camera {
     this.right = right;
     this.top = top;
     this.bottom = bottom;
-    this.near = near4;
+    this.near = near5;
     this.far = far;
     this.updateProjectionMatrix();
   }
@@ -27680,28 +27680,28 @@ var CubeCamera = class extends Object3D {
    * @param {number} far - The camera's far plane.
    * @param {(WebGLCubeRenderTarget|CubeRenderTarget)} renderTarget - The cube render target.
    */
-  constructor(near4, far, renderTarget) {
+  constructor(near5, far, renderTarget) {
     super();
     this.type = "CubeCamera";
     this.renderTarget = renderTarget;
     this.coordinateSystem = null;
     this.activeMipmapLevel = 0;
-    const cameraPX = new PerspectiveCamera(fov, aspect, near4, far);
+    const cameraPX = new PerspectiveCamera(fov, aspect, near5, far);
     cameraPX.layers = this.layers;
     this.add(cameraPX);
-    const cameraNX = new PerspectiveCamera(fov, aspect, near4, far);
+    const cameraNX = new PerspectiveCamera(fov, aspect, near5, far);
     cameraNX.layers = this.layers;
     this.add(cameraNX);
-    const cameraPY = new PerspectiveCamera(fov, aspect, near4, far);
+    const cameraPY = new PerspectiveCamera(fov, aspect, near5, far);
     cameraPY.layers = this.layers;
     this.add(cameraPY);
-    const cameraNY = new PerspectiveCamera(fov, aspect, near4, far);
+    const cameraNY = new PerspectiveCamera(fov, aspect, near5, far);
     cameraNY.layers = this.layers;
     this.add(cameraNY);
-    const cameraPZ = new PerspectiveCamera(fov, aspect, near4, far);
+    const cameraPZ = new PerspectiveCamera(fov, aspect, near5, far);
     cameraPZ.layers = this.layers;
     this.add(cameraPZ);
-    const cameraNZ = new PerspectiveCamera(fov, aspect, near4, far);
+    const cameraNZ = new PerspectiveCamera(fov, aspect, near5, far);
     cameraNZ.layers = this.layers;
     this.add(cameraNZ);
   }
@@ -30598,9 +30598,9 @@ var Raycaster = class {
    * @param {number} [near=0] - All results returned are further away than near. Near can't be negative.
    * @param {number} [far=Infinity] - All results returned are closer than far. Far can't be lower than near.
    */
-  constructor(origin, direction, near4 = 0, far = Infinity) {
+  constructor(origin, direction, near5 = 0, far = Infinity) {
     this.ray = new Ray(origin, direction);
-    this.near = near4;
+    this.near = near5;
     this.far = far;
     this.camera = null;
     this.layers = new Layers();
@@ -35261,7 +35261,7 @@ var PMREMGenerator = class _PMREMGenerator {
    * @param {Vector3} [options.position=origin] - The position of the internal cube camera that renders the scene.
    * @return {WebGLCubeRenderTarget} The resulting PMREM.
    */
-  fromScene(scene, sigma = 0, near4 = 0.1, far = 100, options = {}) {
+  fromScene(scene, sigma = 0, near5 = 0.1, far = 100, options = {}) {
     const {
       size = 256,
       position = _origin
@@ -35283,7 +35283,7 @@ var PMREMGenerator = class _PMREMGenerator {
     renderer2.autoClearDepth = true;
     renderer2.autoClearStencil = true;
     if (background === null) scene.background = renderer2.getClearColor(_clearColor);
-    const cubeCamera = new CubeCamera(near4, far, sourceTarget);
+    const cubeCamera = new CubeCamera(near5, far, sourceTarget);
     cubeCamera.position.copy(position);
     cubeCamera.update(renderer2, scene);
     renderer2.autoClear = autoClear;
@@ -45012,6 +45012,7 @@ var b64 = (s) => {
   for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
   return u.buffer;
 };
+var VER = { arch: "?v=2" };
 async function bytes(name, onP) {
   const inl = document.getElementById("pk-" + name);
   if (inl) {
@@ -45020,7 +45021,7 @@ async function bytes(name, onP) {
     inl.remove();
     return b64(t3.trim());
   }
-  const r = await fetch("pack/" + (G.lite && name !== "voice" ? "m/" : "") + name + ".bin");
+  const r = await fetch("pack/" + (G.lite && name !== "voice" ? "m/" : "") + name + ".bin" + (VER[name] || ""));
   if (!r.ok) throw new Error(name + " " + r.status);
   const len = +r.headers.get("content-length") || 0;
   if (!r.body?.getReader || !onP) return r.arrayBuffer();
@@ -45235,9 +45236,9 @@ function put(name, x, y, z, yaw = 0, s = 1, o = {}) {
 }
 function build(m) {
   if (m.meshes) for (const x of m.meshes) G.scene.remove(x), x.dispose?.();
-  const n = m.items.length, near4 = Math.min(n, m.big ? n : 220);
+  const n = m.items.length, near5 = Math.min(n, m.big ? n : 220);
   m.meshes = [];
-  m.lod = [near4, n, m.imp ? n : 0].map((cap, l) => {
+  m.lod = [near5, n, m.imp ? n : 0].map((cap, l) => {
     if (!cap) return null;
     const mx = new three_module_exports.InstancedBufferAttribute(new Float32Array(cap * 16), 16), cl = new three_module_exports.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
     mx.setUsage(three_module_exports.DynamicDrawUsage);
@@ -45833,10 +45834,10 @@ function railPush(pos2, r, feet) {
   return hit;
 }
 function deckHit(o, d, max) {
-  const near4 = (q4) => cells.has(key(Math.floor((o.x + d.x * q4) / C), Math.floor((o.z + d.z * q4) / C)));
+  const near5 = (q4) => cells.has(key(Math.floor((o.x + d.x * q4) / C), Math.floor((o.z + d.z * q4) / C)));
   let best = max;
   for (let q4 = 0; q4 < max; q4 += 6) {
-    if (!near4(q4) && !near4(Math.min(q4 + 6, max))) continue;
+    if (!near5(q4) && !near5(Math.min(q4 + 6, max))) continue;
     const e3 = Math.min(q4 + 6, max), seen = /* @__PURE__ */ new Map();
     for (let k = 0; k <= 6; k++) {
       const t3 = q4 + (e3 - q4) * k / 6, y = o.y + d.y * t3;
@@ -45904,7 +45905,7 @@ function stampRoads(H2, N8, CELL2, W2) {
   }
 }
 function linkRoads(node2, edge2, nodes2) {
-  const near4 = (x, z, r, f = () => true) => {
+  const near5 = (x, z, r, f = () => true) => {
     let b = null, bd = r;
     for (const n of nodes2) if (f(n)) {
       const d = Math.hypot(n.x - x, n.z - z);
@@ -45933,7 +45934,7 @@ function linkRoads(node2, edge2, nodes2) {
     full.push(S2[S2.length - 1]);
     let p = null;
     for (const s of full) {
-      const c = along(r.P, s), old = near4(c.x, c.z, s === 0 || s === r.P.len || S2.includes(s) ? 15 : 0.1, (n2) => !n2.deck), n = old || node2(c.x, c.z, { curve: true, y: c.y });
+      const c = along(r.P, s), old = near5(c.x, c.z, s === 0 || s === r.P.len || S2.includes(s) ? 15 : 0.1, (n2) => !n2.deck), n = old || node2(c.x, c.z, { curve: true, y: c.y });
       if (p && p !== n) edge2(p, n, { curve: true, name: r.name, speed: r.name === "Summit Road" ? 11 : /Coast|Airport|Canyon/.test(r.name) ? 18 : 14, w: r.w });
       p = n;
     }
@@ -45963,7 +45964,7 @@ function linkRoads(node2, edge2, nodes2) {
   }
   const join = (l, s) => l.reduce((b, n) => Math.abs(n.s - s) < Math.abs(b.s - s) ? n : b);
   for (const q4 of ramps) {
-    const L5 = q4.P.len, a = q4.at?.from && join(chain2[q4.at.from[0] + q4.at.from[1]], q4.at.from[2]), b = q4.at?.to && join(chain2[q4.at.to[0] + q4.at.to[1]], q4.at.to[2]), o = { one: true, deck: true, curve: true, speed: 14, w: 7, ramp: true, name: "Ramp" }, g2 = q4.junc && near4(q4.junc.x, q4.junc.z, 22, (n2) => !n2.deck), n = Math.max(2, Math.round(L5 / 30)), mid = [];
+    const L5 = q4.P.len, a = q4.at?.from && join(chain2[q4.at.from[0] + q4.at.from[1]], q4.at.from[2]), b = q4.at?.to && join(chain2[q4.at.to[0] + q4.at.to[1]], q4.at.to[2]), o = { one: true, deck: true, curve: true, speed: 14, w: 7, ramp: true, name: "Ramp" }, g2 = q4.junc && near5(q4.junc.x, q4.junc.z, 22, (n2) => !n2.deck), n = Math.max(2, Math.round(L5 / 30)), mid = [];
     for (let k = 1; k < n; k++) {
       const c = along(q4.P, L5 * k / n);
       mid.push(node2(c.x, c.z, { deck: true, curve: true, y: c.y }));
@@ -45972,7 +45973,7 @@ function linkRoads(node2, edge2, nodes2) {
     for (let k = 0; k < l.length - 1; k++) edge2(l[k], l[k + 1], o);
   }
   {
-    const f = chain2.cross1, r = chain2["cross-1"], w = near4(-1090, -290, 30, (n) => !n.deck), e3 = near4(1600, 52, 30, (n) => !n.deck), o = { one: true, deck: true, curve: true, speed: 14, w: 7, ramp: true };
+    const f = chain2.cross1, r = chain2["cross-1"], w = near5(-1090, -290, 30, (n) => !n.deck), e3 = near5(1600, 52, 30, (n) => !n.deck), o = { one: true, deck: true, curve: true, speed: 14, w: 7, ramp: true };
     if (w) {
       edge2(w, f[0], o);
       edge2(r[r.length - 1], w, o);
@@ -45983,14 +45984,14 @@ function linkRoads(node2, edge2, nodes2) {
     }
   }
   {
-    const a = near4(0, 560, 5), d = decks.find((q4) => q4.id === "bridge"), o = { deck: true, curve: true, speed: 14, w: 12, name: "Harbor Bridge" };
+    const a = near5(0, 560, 5), d = decks.find((q4) => q4.id === "bridge"), o = { deck: true, curve: true, speed: 14, w: 12, name: "Harbor Bridge" };
     let p = a;
     for (let s = 30; s < d.P.len; s += 45) {
       const c = along(d.P, s), n = node2(c.x, c.z, { deck: true, curve: true, y: c.y });
       edge2(p, n, o);
       p = n;
     }
-    const e3 = near4(0, 820, 5);
+    const e3 = near5(0, 820, 5);
     if (e3) edge2(p, e3, o);
   }
 }
@@ -46340,20 +46341,20 @@ function patches(mats4, height3) {
   const s = new Strip(), dist = (r, x, z) => nearestS(r.P, x, z), C22 = 0.7, seen = [];
   for (const r of roads) for (const e3 of [r.P[0], r.P[r.P.length - 1]]) {
     if (seen.some((q4) => Math.hypot(q4[0] - e3.x, q4[1] - e3.z) < 4)) continue;
-    const near4 = roads.filter((q4) => dist(q4, e3.x, e3.z).d < 3);
-    if (near4.length < 2) continue;
+    const near5 = roads.filter((q4) => dist(q4, e3.x, e3.z).d < 3);
+    if (near5.length < 2) continue;
     seen.push([e3.x, e3.z]);
-    const R2 = 38, thru = near4.filter((q4) => {
+    const R2 = 38, thru = near5.filter((q4) => {
       const a = dist(q4, e3.x, e3.z).s;
       return a > 14 && a < q4.P.len - 14;
     });
     const N32 = Math.ceil(R2 / C22), ok = (x, z) => {
       let k = 0;
-      for (const q4 of near4) {
+      for (const q4 of near5) {
         const d = dist(q4, x, z);
         if (d.d < q4.w / 2 - 0.05) {
           k++;
-          if (thru[0] === q4 && near4.length === 2 && d.d < 0.5) return false;
+          if (thru[0] === q4 && near5.length === 2 && d.d < 0.5) return false;
         }
       }
       return k > 1;
@@ -46530,7 +46531,7 @@ function material(out2) {
     s.uniforms.uNight = windU.night;
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 ac, ak, ab; varying vec4 aC, aK; varying vec3 aB, aP, aN;").replace("#include <begin_vertex>", "#include <begin_vertex>\naC = ac; aK = ak; aB = ab.rgb; aP = position; aN = normal;");
     let f = s.fragmentShader.replace("#include <common>", "#include <common>\n" + HEAD).replace("#include <color_fragment>", ALB).replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(aRough, .04, 1.);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = aMetal;").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += aGlow;");
-    if (!out2) f = f.replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n{ vec3 bl = aB * aB * 4. * mix(.1, 1., uBl); float l = dot(bl, vec3(.33)); reflectedLight.directDiffuse = vec3(0.); reflectedLight.directSpecular = vec3(0.); bl *= .8 / (1. + l * .95); reflectedLight.indirectDiffuse = diffuseColor.rgb * (1. - metalnessFactor) * bl; reflectedLight.indirectSpecular *= clamp(l * .9, .08, .6); }");
+    if (!out2) f = f.replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n{ vec3 bl = aB * aB * 4. * mix(.1, 1., uBl); float l = dot(bl, vec3(.33)); reflectedLight.directDiffuse = vec3(0.); reflectedLight.directSpecular = vec3(0.); bl *= .8 / (1. + l * .95); reflectedLight.indirectDiffuse = diffuseColor.rgb * (1. - metalnessFactor) * bl; reflectedLight.indirectSpecular *= clamp(l * .9, .08, .6); reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, vec3(mix(20., .12, smoothstep(.22, .36, roughnessFactor) * (1. - metalnessFactor)))); }");
     s.fragmentShader = f;
   };
   m.customProgramCacheKey = () => "arch" + !!out2;
@@ -46624,6 +46625,55 @@ function buildLandmarks({ B: B2, R: R2, bldg: bldg2, lot: lot2, addCol: addCol2,
     lift(x - 2.2, py2, z + 5.2, "Press E to take the lift to the street", [x, Y, f + 2.5, 0], "Sable One Tower");
     B2.box("glow", x, 0.17, f, 1.8, 0.03, 1.4, 4063138, 1, "t");
     G.loft = { x: x + 1.6, y: py2, z: z - 1.5 };
+  }
+  function safehouse(x, z) {
+    const F = 0.57, W2 = 4.8, D = 7, C3 = col2(x, z, F);
+    placeArch("safehouse", x, F, z, { far: 70 });
+    const door2 = placeArch("safeout", x, F, z, { ext: true }).door;
+    C3(0, 0, W2 * 2, D * 2, -2, 0, "b");
+    C3(0, -8.15, W2 * 2, 2.3, -2, 0);
+    C3(2.2, -9.5, 1.9, 0.5, -2, -0.15);
+    C3(2.2, -9.9, 1.9, 0.5, -2, -0.3);
+    C3(0, 0, W2 * 2, D * 2, 3.15, 7.2);
+    C3(0, -8.15, W2 * 2 + 0.3, 2.5, 2.6, 3.2);
+    const T = 0.17, wx = (y, a, b, z0 = 0, z1 = 3.2, tag) => C3((a + b) / 2, y, b - a, T, z0, z1, tag), wy = (X, a, b, z0 = 0, z1 = 3.2, tag) => C3(X, (a + b) / 2, T, b - a, z0, z1, tag), hole = (f, at3, a, b, s0, h) => {
+      f(at3, a, b, 0, s0);
+      f(at3, a, b, h, 3.2);
+      f(at3, a, b, s0, h, "glass");
+    };
+    wx(-6.92, -W2, -3.1);
+    hole(wx, -6.92, -3.1, -0.7, 0.8, 2.4);
+    wx(-6.92, -0.7, 1.5);
+    wx(-6.92, 1.5, 2.9, 2.25);
+    wx(-6.92, 2.9, W2);
+    wx(6.92, -W2, W2);
+    wy(-4.72, -D, 1.5);
+    hole(wy, -4.72, 1.5, 2.9, 1.15, 2.3);
+    wy(-4.72, 2.9, D);
+    wy(4.72, -D, -6.1);
+    hole(wy, 4.72, -6.1, -4.9, 0.9, 2.35);
+    wy(4.72, -4.9, 2.9);
+    hole(wy, 4.72, 2.9, 4.5, 0.9, 2.35);
+    wy(4.72, 4.5, D);
+    wx(0.4, -0.08, 0.55);
+    wx(0.4, 0.55, 1.85, 2.2);
+    wx(0.4, 1.85, W2);
+    wy(0, 0.32, 4.5);
+    wy(0, 4.5, 5.8, 2.2);
+    wy(0, 5.8, D);
+    wx(3.9, -W2, 0);
+    const seat = C3(-0.55, -3.4, 1, 2.7, 0, 0.76, "desk");
+    for (const [bx2, by, w, d, h] of [[-2.3, -5.75, 1.5, 1, 0.76], [-2.35, -3.4, 0.75, 1.35, 0.72], [-4.4, -3.4, 0.5, 2.5, 2], [4.29, -2.55, 0.7, 2.7, 1.1], [3.3, 0.12, 2.3, 0.45, 1], [-3.35, 0.6, 2.7, 0.7, 1.05], [-4.33, 2.35, 0.64, 3, 0.92], [-2.5, 3.52, 3.1, 0.64, 0.92], [-0.44, 3.45, 0.74, 0.74, 1.9], [3.05, 5.72, 1.8, 2.2, 0.7], [1.75, 6.55, 0.46, 0.44, 0.8], [4.35, 6.55, 0.46, 0.44, 0.8], [4.33, 1.4, 0.62, 1.78, 2.4], [0.3, 1.5, 0.42, 0.92, 0.9], [-4.23, 5.4, 0.82, 2.85, 0.7], [-2.55, 6.45, 0.44, 0.7, 0.8], [-1.1, 6.6, 1.14, 0.5, 0.9]]) C3(bx2, by, w, d, 0, h, "desk");
+    for (const [bx2, by] of [[-3.95, -5.95], [-0.1, -6.3], [4.2, -0.15], [-4.1, 0], [-3.28, 0], [-2.46, 0]]) C3(bx2, by, 0.3, 0.3, 0, 0.85, "pole");
+    for (const [a, b] of [[-4.62, -0.08], [0.08, 1.04], [3.36, 4.62]]) C3((a + b) / 2, -9.16, b - a, 0.14, 0, 0.92, "rail");
+    for (const q4 of [-4.62, 4.62]) C3(q4, -8.1, 0.14, 2.1, 0, 0.92, "rail");
+    for (const q4 of [-4.62, 0, 1.12, 3.28, 4.62]) C3(q4, -9.16, 0.2, 0.2, 0, 2.6, "pole");
+    C3(-2.2, -7.5, 1.7, 0.5, 0, 0.6, "desk");
+    [["w_rifle", 2.75, 1.95], ["w_shotgun", 3.85, 1.95], ["w_ak", 2.75, 1.5], ["w_smg", 3.8, 1.5], ["w_sniper", 3.3, 1.12]].forEach(([g2, bx2, h]) => put2(g2, x + bx2, F + h, z - 0.24, Math.PI / 2, 1.1));
+    B2.box("walk", x + 2.2, 0.17, z + 20.3, 1.5, 0.02, 20.4, 16777215, 1, "t");
+    const u = (bx2, by) => ({ x: x + bx2, y: F, z: z - by });
+    G.safeIn = { ...u(2.9, 3.95), name: "safe", seat, wardrobe: u(3.5, 1.4), fridge: u(-0.5, 2.6), sofa: [u(-0.95, -3.4), -Math.PI / 2], area: [x - W2, x + W2, z - D, z + D], path: [x + 1.4, x + 3, z + 10, z + 30.5] };
+    (G.doors ||= []).push({ m: door2, x: x + 2.2, y: F, z: z + D, hx: 1.51, hz: D, ox: x, oz: z, a: 0 });
   }
   function tower(x, z) {
     const oz = z + 5, C3 = col2(x, oz, 0.15);
@@ -46835,7 +46885,7 @@ function buildLandmarks({ B: B2, R: R2, bldg: bldg2, lot: lot2, addCol: addCol2,
       for (let q4 = 0; q4 < 4; q4++) put2("shrubC", x + s * 25.5 + (q4 % 2 - 0.5) * 4, 0.85, z + 22 + q4 * 1.4, q4, 1);
     }
   }
-  return { tower, hotel, dealer, bank, loft };
+  return { safehouse, tower, hotel, dealer, bank, loft };
 }
 
 // src/places.js
@@ -48210,12 +48260,16 @@ function buildCity() {
     "2,8": (x, z) => {
       lawn(x, z, 60, 60);
       for (const q4 of [-22, -10, 3, 14, 25]) {
-        house(x + q4, z + 4, 1, q4 === -10 ? "houseA" : void 0);
+        if (q4 === -10) {
+          R();
+          LM.safehouse(x + q4, z + 4.5);
+          const A3 = G.safeIn.area, P6 = G.safeIn.path;
+          lawns.push([A3[0] - 0.1, A3[1] + 0.1, A3[2] - 0.2, A3[3] + 3, -1], [...P6, -1]);
+        } else house(x + q4, z + 4, 1);
         if (q4 !== -10) house(x + q4, z - 19, -1);
       }
       for (const q4 of [-28, -16, 9, 20]) put("shrubA", x + q4, 0.15, z + 15.5, q4, 1.2);
       loc2("safe", "Safehouse", x - 10, z + 18, "home");
-      B.box("glow", x - 10, 0.17, z + 13, 1.6, 0.03, 1.2, 4063138, 1, "t");
     },
     "3,4": park,
     "7,2": park,
@@ -50024,9 +50078,9 @@ function drawVehicles(cam3) {
   list.sort((a, b) => (a.d2 || 0) - (b.d2 || 0));
   for (const o of list) {
     if (!o.root.visible || !o.root.parent || o.d2 > 420 * 420) continue;
-    const near4 = o.d2 < 900;
+    const near5 = o.d2 < 900;
     sp2.center.copy(o.root.position);
-    sp2.radius = near4 ? 14 : 5;
+    sp2.radius = near5 ? 14 : 5;
     if (!fr2.intersectsSphere(sp2)) continue;
     let l = o.d2 < (26 * hi) ** 2 ? 0 : o.d2 < (85 * hi) ** 2 ? 1 : 2;
     const L5 = o.mo.lod;
@@ -51903,6 +51957,14 @@ var SF = {
     noise2(t3, 0.05, "highpass", rand(2500, 5e3), 1500, 0.6 * s.v, o);
     if (Math.random() < 0.3) tone(t3, 0.25, "sine", rand(2600, 4200), 1200, 0.12 * s.v, o);
   },
+  door(pos2) {
+    const s = spat(pos2, 0.3, 30);
+    if (!s) return;
+    const t3 = ac.currentTime, o = chain(s);
+    noise2(t3, 0.05, "bandpass", 1900, 900, 0.5 * s.v, o, 2);
+    tone(t3 + 0.03, 0.12, "sine", 150, 70, 0.6 * s.v, o);
+    noise2(t3 + 0.05, 0.16, "lowpass", 700, 180, 0.4 * s.v, o);
+  },
   step(pos2, own, wet) {
     const s = spat(pos2, own ? 0.13 : 0.07, 22);
     if (!s) return;
@@ -53183,7 +53245,7 @@ function nextCorner(c) {
 var cx = (g2, i) => g2.x + 40 + 80 * i;
 var cz = (g2, j) => g2.z + 40 + 80 * j;
 function pedThink(c, dt) {
-  const p = G.player, d = dist2(c.pos, p.pos), near4 = d < 40;
+  const p = G.player, d = dist2(c.pos, p.pos), near5 = d < 40;
   c.t -= dt;
   c.headYaw = damp2(c.headYaw || 0, 0, 3, dt);
   c.prop = null;
@@ -53196,7 +53258,7 @@ function pedThink(c, dt) {
       say(c, line3("call"));
     }
   }
-  if (near4 && !p.dead && !p.veh && !["flee", "fight", "cower", "hands", "call", "clerk"].includes(c.state)) {
+  if (near5 && !p.dead && !p.veh && !["flee", "fight", "cower", "hands", "call", "clerk"].includes(c.state)) {
     const gun = p.armed && !W[p.weapon].melee;
     if (p.aiming && gun && d < 22 && G.aimEnt === c) {
       if (c.brave > 0.82 && d < 5) {
@@ -53294,7 +53356,7 @@ function pedThink(c, dt) {
         }
       }
       if (c.nextLine === void 0) c.nextLine = G.time + rand(4, 40);
-      if (near4 && G.time > c.nextLine) {
+      if (near5 && G.time > c.nextLine) {
         c.nextLine = G.time + rand(25, 80);
         if (d < 14) chat(c, G.blackout > 0.5 ? line3("dark") : line3("idle"));
       }
@@ -53445,14 +53507,14 @@ function relocate(c) {
   c.wz = cz(g2, c.bj) + s[1] * c.ring;
 }
 G.spots = [];
-function spawnPed(near4, rmin = 45, rmax = 115) {
+function spawnPed(near5, rmin = 45, rmax = 115) {
   for (let k = 0; k < 8; k++) {
-    const a = rand(6.28), r = rand(rmin, rmax), x = near4.x + Math.sin(a) * r, z = near4.z + Math.cos(a) * r;
+    const a = rand(6.28), r = rand(rmin, rmax), x = near5.x + Math.sin(a) * r, z = near5.z + Math.cos(a) * r;
     if (r < 75 && inView(x, z)) continue;
     const gr = cityAt(x, z);
     if (gr) {
       const bi = clamp2(Math.floor((x - gr.x) / 80), 0, gr.i - 1), bj = clamp2(Math.floor((z - gr.z) / 80), 0, gr.j - 1), ring = rand(29.4, 31.4), ci = Math.random() * 4 | 0, s = [[-1, -1], [1, -1], [1, 1], [-1, 1]], t3 = Math.random(), A3 = s[ci], B2 = s[(ci + 1) % 4], px2 = cx(gr, bi) + lerp2(A3[0], B2[0], t3) * ring, pz2 = cz(gr, bj) + lerp2(A3[1], B2[1], t3) * ring;
-      if (Math.hypot(px2 - near4.x, pz2 - near4.z) < 30) continue;
+      if (Math.hypot(px2 - near5.x, pz2 - near5.z) < 30) continue;
       const c = makeChar({ lk: bi === 0 && gr === CITIES[0] && chance(0.5) ? "beach" : "ped", gr, bi, bj, ring, ci, cd: chance(0.5) ? 1 : -1, pace: rand(1.1, 1.9), phoneWalk: chance(0.18), packing: chance(0.05), amb: true });
       c.pos.set(px2, ground(px2, pz2, 1), pz2);
       nextCorner(c);
@@ -54294,15 +54356,15 @@ function heliAI(v2, dt, tg, o = {}) {
 }
 var NE = [];
 var TR = ["sedan", "sedan", "sedan", "sedan", "suv", "suv", "taxi", "taxi", "van", "truck", "truck", "sports", "muscle", "super", "bike", "lorry"];
-function spawnTraffic(near4, type, rmin = 90, rmax = 190) {
-  edgesNear(near4.x, near4.z, rmax, NE);
+function spawnTraffic(near5, type, rmin = 90, rmax = 190) {
+  edgesNear(near5.x, near5.z, rmax, NE);
   if (!NE.length) return null;
   for (let k = 0; k < 30; k++) {
     const e3 = pick(NE);
-    if (e3.base || near4.y !== void 0 && type && Math.abs((e3.a.y + e3.b.y) / 2 - near4.y) > 7 && k < 20) continue;
+    if (e3.base || near5.y !== void 0 && type && Math.abs((e3.a.y + e3.b.y) / 2 - near5.y) > 7 && k < 20) continue;
     const s = e3.len > 30 ? rand(12, e3.len - 14) : e3.len / 2, rev = !e3.one && chance(0.5), n = rev ? e3.b : e3.a, lane2 = Math.random() * 4 | 0;
     laneP(e3, n, s, tp, lane2);
-    const d = Math.hypot(tp.x - near4.x, tp.z - near4.z);
+    const d = Math.hypot(tp.x - near5.x, tp.z - near5.z);
     if (d < rmin || d > rmax || d < 120 && inView(tp.x, tp.z)) continue;
     if (G.vehicles.some((o) => Math.hypot(o.pos.x - tp.x, o.pos.z - tp.z) < 13 && Math.abs(o.pos.y - tp.y) < 5)) continue;
     const to = other(e3, n), v2 = makeVehicle(type || pick(TR), tp.x, tp.z, Math.atan2(to.x - n.x, to.z - n.z), e3.deck ? { y: tp.y } : {});
@@ -55617,7 +55679,7 @@ function warStep(dt) {
         done3++;
         continue;
       }
-      const near4 = dist2(p.pos, f) < 5 && !p.dead;
+      const near5 = dist2(p.pos, f) < 5 && !p.dead;
       if (f.bomb > 0) {
         f.bomb -= dt;
         if ((f.bt = (f.bt || 0) - dt) <= 0) {
@@ -55631,7 +55693,7 @@ function warStep(dt) {
           addXp(200);
           f.m.g.visible = false;
         }
-      } else if (near4) {
+      } else if (near5) {
         G.useT = G.time;
         G.ui.prompt("Hold E to plant the charge");
         if (G.inp.k.KeyE) {
@@ -55646,7 +55708,7 @@ function warStep(dt) {
           }
         } else f.v = 0;
       }
-      if (f.bomb > 0 && G.chars.some((c) => c.team === "enemy" && !c.dead && dist2(c.pos, f) < 3.5) && !near4) {
+      if (f.bomb > 0 && G.chars.some((c) => c.team === "enemy" && !c.dead && dist2(c.pos, f) < 3.5) && !near5) {
         f.def = (f.def || 0) + dt;
         if (f.def > 5) {
           f.bomb = 0;
@@ -55887,9 +55949,9 @@ function* bankHeist(m, o = {}) {
     });
   };
   function watch(c, dt) {
-    const q4 = c.pts[c.pi], d = dist2(c.pos, p.pos), a3 = Math.abs(angDiff(angTo(c.pos, p.pos), c.yaw)), far = p.crouch ? 8 : 15, near4 = !p.crouch && p.speed > 3 && d < 5.5;
-    if (!p.dead && (d < far && a3 < 1 || near4) && canSee(c, p)) {
-      c.sus += dt * (near4 || d < 5 ? 2.6 : 1.15);
+    const q4 = c.pts[c.pi], d = dist2(c.pos, p.pos), a3 = Math.abs(angDiff(angTo(c.pos, p.pos), c.yaw)), far = p.crouch ? 8 : 15, near5 = !p.crouch && p.speed > 3 && d < 5.5;
+    if (!p.dead && (d < far && a3 < 1 || near5) && canSee(c, p)) {
+      c.sus += dt * (near5 || d < 5 ? 2.6 : 1.15);
       c.want = 0;
       c.wantYaw = angTo(c.pos, p.pos);
       if (c.sus > 0.25 && !c.huh) {
@@ -58669,7 +58731,7 @@ function initTouch(tap2) {
 
 // src/homes.js
 var HOMES = [
-  { id: "safe", name: "Safehouse", price: 0, at: "safe", d: "Southside" },
+  { id: "safe", name: "Safehouse", price: 0, pent: "safeIn", face: 0, at: "safe", d: "Southside" },
   { id: "home_beach", name: "Ocean Drive Condo", price: 45e3, at: "h_beach", d: "On the beach road" },
   { id: "home_keys", name: "South Keys Bungalow", price: 6e4, at: "h_keys", d: "Quiet street near the arena" },
   { id: "lodge", name: "Mount Sable Lodge", price: 9e4, at: "lodge", d: "Up the mountain. Also earns money" },
@@ -58687,12 +58749,12 @@ var spot = (h) => {
 function homeAt(p) {
   return HOMES.find((h) => {
     const q4 = spot(h);
-    return Math.hypot(p.x - q4.x, p.z - q4.z) < (q4.y ? 3 : 3.4) && (!q4.y || Math.abs(p.y - q4.y) < 2.5);
+    return Math.hypot(p.x - q4.x, p.z - q4.z) < (q4.name ? 2.3 : q4.y ? 3 : 3.4) && (!q4.y || Math.abs(p.y - q4.y) < 2.5);
   });
 }
 function goHome() {
   const h = homeOf(), q4 = spot(h), k = q4.y ? 0.4 : 1.2;
-  place2(q4.x + rand(-k, k), q4.z + rand(-k, k), L[h.at].face ?? Math.PI, q4.y);
+  place2(q4.x + rand(-k, k), q4.z + rand(-k, k), h.face ?? L[h.at].face ?? Math.PI, q4.y);
   return h;
 }
 function homeKerb() {
@@ -58717,6 +58779,45 @@ function door(h, rest2) {
     ui.note(`Home set to ${h.name}`);
   } }, { label: "Change clothes", sub2: 1, fn: () => SHOP.clothes() }, { label: "Leave", fn() {
   } }], { desc: h.d });
+}
+var near = (p, q4, r) => Math.abs(p.y - q4.y) < 1.5 && Math.hypot(p.x - q4.x, p.z - q4.z) < r;
+function homeUse(P6) {
+  const H2 = G.safeIn;
+  if (!H2 || P6.emote || !near(P6.pos, H2, 14)) return null;
+  const p = P6.pos;
+  if (near(p, H2.wardrobe, 1.25)) return { t: "Press E to change clothes", fn: () => SHOP.clothes() };
+  if (near(p, H2.fridge, 1.25)) return { t: "Press E to eat something", fn() {
+    if (P6.hp >= P6.max) return ui.note("You are not hungry");
+    P6.hp = P6.max;
+    S.ui(1);
+    ui.note("Health restored");
+  } };
+  if (near(p, H2.sofa[0], 1.15)) return { t: "Press E to sit down", fn() {
+    const q4 = H2.sofa[0];
+    H2.seat.off = true;
+    p.set(q4.x + 0.12, q4.y, q4.z);
+    P6.yaw = P6.wantYaw = H2.sofa[1];
+    P6.vel.set(0, 0, 0);
+    P6.emote = "sit";
+  } };
+  return null;
+}
+function doorStep(dt) {
+  const H2 = G.safeIn, me2 = G.player;
+  if (H2?.seat.off && !(me2.emote === "sit" && near(me2.pos, H2.sofa[0], 0.6))) H2.seat.off = false;
+  const c = G.camera.position;
+  for (const d of G.doors || []) {
+    if (Math.hypot(c.x - d.x, c.z - d.z) > 90) continue;
+    const open = G.chars.some((q4) => !q4.dead && !q4.veh && near(q4.pos, d, 2)), was = d.a;
+    d.a += Math.max(-dt * 2.6, Math.min(dt * 3.4, (open ? 1.7 : 0) - d.a));
+    if (d.a === was) continue;
+    if (!was || !d.a) S.door({ x: d.x, y: d.y + 1, z: d.z });
+    const s = Math.sin(d.a), k = Math.cos(d.a);
+    d.m.rotation.y = d.a;
+    d.m.position.set(d.ox + d.hx - k * d.hx - s * d.hz, d.y, d.oz + d.hz + s * d.hx - k * d.hz);
+    d.m.updateMatrix();
+    d.m.updateMatrixWorld(true);
+  }
 }
 function homesMenu(back) {
   ui.menu("Homes", [...HOMES.map((h) => {
@@ -68601,7 +68702,7 @@ function clear(p) {
   p.cars.clear();
 }
 var lastInfo = "";
-var near = (q4, r) => {
+var near2 = (q4, r) => {
   for (const p of N6.peers.values()) if (p.c && dist2(p.pos, q4) < r) return true;
   return false;
 };
@@ -68616,14 +68717,14 @@ function send() {
   seq2++;
   const v2 = p.veh, ride = v2?.net ? v2.net.id + ":" + v2.nid : null, sp3 = p.moveYaw ?? p.yaw, own = v2 && !v2.net ? v2 : null, cars = [], keep = G.lastVeh;
   if (own) cars.push(carRow(own));
-  if (keep && keep !== own && !keep.net && !keep.gone && near(keep.pos, 260)) cars.push(carRow(keep));
-  for (const q4 of G.vehicles) if (cars.length < 8 && q4 !== own && q4 !== keep && !q4.net && !q4.gone && (q4.mission || q4.cop && (q4.siren || q4.driver)) && near(q4.pos, 230)) cars.push(carRow(q4));
+  if (keep && keep !== own && !keep.net && !keep.gone && near2(keep.pos, 260)) cars.push(carRow(keep));
+  for (const q4 of G.vehicles) if (cars.length < 8 && q4 !== own && q4 !== keep && !q4.net && !q4.gone && (q4.mission || q4.cop && (q4.siren || q4.driver)) && near2(q4.pos, 230)) cars.push(carRow(q4));
   A2.state.send({ p: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.yaw), r1(Math.sin(sp3) * p.speed), r1(Math.cos(sp3) * p.speed), r2(cam.pitch)], o: p.pose || "", w: p.weapon, f: (p.dead ? 1 : 0) | (p.chute ? 2 : 0) | (p.kd > 0 ? 4 : 0) | (p.moveYaw !== void 0 ? 8 : 0) | (G.war ? 16 : 0) | (N6.passive ? 32 : 0) | (p.armed ? 64 : 0) | (p.grounded ? 0 : 128), v: own ? own.nid : 0, r: ride, c: cars, s: shots.splice(0, 24), h: r2(G.hour), t: joinedAt, m: G.mission?.side && G.mission.def.name || "" }).catch(() => {
   });
   if (seq2 % 2) return;
   const rows = [];
   for (const c of G.chars) {
-    if (c === p || c.net || c.veh || c.gone || c.hidden || !(c.mission || c.fromCar || c.fromJob || c.team === "cop") || c.dead && c.deadT > 12 || !near(c.pos, 120)) continue;
+    if (c === p || c.net || c.veh || c.gone || c.hidden || !(c.mission || c.fromCar || c.fromJob || c.team === "cop") || c.dead && c.deadT > 12 || !near2(c.pos, 120)) continue;
     rows.push([c.nid ||= nid++, r2(c.pos.x), r2(c.pos.y), r2(c.pos.z), r2(c.yaw), r1(c.speed), c.pose || "", c.armed ? c.weapon : "fist", c.look.av, c.dead ? 1 : 0, c.team === "sable" ? 1 : c.team === "cop" ? 2 : 0, c.look.tint ?? -1]);
     if (rows.length > 21) break;
   }
@@ -70309,7 +70410,7 @@ function initGrass() {
     layer(clumps(), m, G.lite ? 7e3 : 16e3, 0, "clump", u);
   }
 }
-var near2 = [];
+var near3 = [];
 function drawGrass(cam3) {
   const Q3 = G.settings.quality, up2 = cam3.position.y - height(cam3.position.x, cam3.position.z), off2 = Q3 === "low" && !G.lite || up2 > 60;
   for (const l of layers) if (off2) l.mesh.visible = false;
@@ -70317,13 +70418,13 @@ function drawGrass(cam3) {
   const f = V3();
   cam3.getWorldDirection(f);
   const fx = cam3.position.x + f.x * 6, fz = cam3.position.z + f.z * 6, P6 = layers[0].u.uP.value;
-  near2.length = 0;
+  near3.length = 0;
   const p = G.player;
-  if (p && !p.veh) near2.push([p.pos, 0.55]);
-  for (const v2 of G.vehicles || []) if (Math.abs(v2.pos.x - fx) < 30 && Math.abs(v2.pos.z - fz) < 30 && near2.length < 5) near2.push([v2.pos, 1.9]);
-  for (const c of G.chars || []) if (near2.length < 6 && c !== p && Math.abs(c.pos.x - fx) < 14 && Math.abs(c.pos.z - fz) < 14) near2.push([c.pos, 0.5]);
+  if (p && !p.veh) near3.push([p.pos, 0.55]);
+  for (const v2 of G.vehicles || []) if (Math.abs(v2.pos.x - fx) < 30 && Math.abs(v2.pos.z - fz) < 30 && near3.length < 5) near3.push([v2.pos, 1.9]);
+  for (const c of G.chars || []) if (near3.length < 6 && c !== p && Math.abs(c.pos.x - fx) < 14 && Math.abs(c.pos.z - fz) < 14) near3.push([c.pos, 0.5]);
   for (let i = 0; i < 6; i++) {
-    const n = near2[i];
+    const n = near3[i];
     if (n) P6[i].set(n[0].x, n[0].y, n[0].z, n[1]);
     else P6[i].set(0, -999, 0, 1);
   }
@@ -71061,8 +71162,8 @@ function keepAmbient(dt) {
 function spawnAmbientSafe() {
   if (!G.war) spawnAmbient();
 }
-function copCar(type, near4) {
-  const v2 = spawnTraffic(near4, type, 85, 170);
+function copCar(type, near5) {
+  const v2 = spawnTraffic(near5, type, 85, 170);
   if (!v2) return null;
   v2.amb = false;
   v2.cop = true;
@@ -71225,8 +71326,8 @@ function policeStep(dt) {
   }
   for (const c of [...G.chars]) if (c.fromCar && !c.mission && dist2(c.pos, p.pos) > 130) removeChar(c);
   if (G.wanted <= 2 && !p.veh && !p.dead) {
-    const near4 = G.chars.some((c) => c.team === "cop" && !c.dead && !c.kd && dist3(c.pos, p.pos) < 2.1 || c.team === "cop" && !c.dead && dist3(c.pos, p.pos) < 1.7);
-    if (near4 && (p.speed < 1.4 || p.kd > 0) && !p.aiming && !(p.melee > 0)) {
+    const near5 = G.chars.some((c) => c.team === "cop" && !c.dead && !c.kd && dist3(c.pos, p.pos) < 2.1 || c.team === "cop" && !c.dead && dist3(c.pos, p.pos) < 1.7);
+    if (near5 && (p.speed < 1.4 || p.kd > 0) && !p.aiming && !(p.melee > 0)) {
       bustT += dt;
       if (bustT > 1.4) {
         bustT = 0;
@@ -71336,7 +71437,7 @@ var bloom;
 var last = 0;
 var timers = [];
 var locT = 0;
-var near3 = null;
+var near4 = null;
 var incT = 300;
 var frames = 0;
 var fpsT = 0;
@@ -71402,32 +71503,33 @@ function placeParked(all2) {
     q4.v = makeVehicle(q4.t, q4.x, q4.z, q4.h, { mil: q4.mil });
   }
 }
-G.useBusy = () => !!near3 && (!near3.k || inp2.touch) || G.time - (G.useT ?? -9) < 0.15;
+G.useBusy = () => !!near4 && (!near4.k || inp2.touch) || G.time - (G.useT ?? -9) < 0.15;
 function interact(dt) {
   if ((locT -= dt) <= 0) {
     locT = 0.2;
     const p = G.player;
-    near3 = null;
+    near4 = null;
     if (!G.war && !p.dead && !G.cut && !ui3.menuOpen && !G.over) {
       const n = STORY[G.progress];
-      if (n && !story2.cur && !G.wanted && dist2(p.pos, L4[n.at]) < (p.veh ? 8 : 5)) near3 = { t: `Press E to start ${n.name}`, fn: () => story2.start(G.progress) };
-      if (!near3 && !p.veh && !G.liftOff) {
-        for (const l of G.lifts || []) if (Math.abs(p.pos.y - l.y) < 2.5 && Math.hypot(p.pos.x - l.x, p.pos.z - l.z) < 2) near3 = { t: l.t, fn: () => rideLift(l) };
+      if (n && !story2.cur && !G.wanted && dist2(p.pos, L4[n.at]) < (p.veh ? 8 : 5)) near4 = { t: `Press E to start ${n.name}`, fn: () => story2.start(G.progress) };
+      if (!near4 && !p.veh && !G.liftOff) {
+        for (const l of G.lifts || []) if (Math.abs(p.pos.y - l.y) < 2.5 && Math.hypot(p.pos.x - l.x, p.pos.z - l.z) < 2) near4 = { t: l.t, fn: () => rideLift(l) };
       }
-      if (!near3 && !p.veh && !story2.cur) {
-        const h = homeAt(p.pos);
-        if (h) near3 = homePrompt(h, rest);
+      if (!near4 && !p.veh && !story2.cur) {
+        near4 = homeUse(p);
+        const h = !near4 && homeAt(p.pos);
+        if (h) near4 = homePrompt(h, rest);
       }
-      if (!near3) for (const l of Object.values(L4)) {
+      if (!near4) for (const l of Object.values(L4)) {
         const d = dist2(p.pos, l);
         if (l.job) {
-          if (d < (p.veh ? 5 : 2.6) && !story2.cur && !G.wanted) near3 = { t: `Press E to start ${l.name}`, fn: () => story2.side(l.job) };
+          if (d < (p.veh ? 5 : 2.6) && !story2.cur && !G.wanted) near4 = { t: `Press E to start ${l.name}`, fn: () => story2.side(l.job) };
         } else if (l.shop && d < (l.shop === "garage" ? 6 : l.shop === "dealer" ? 9 : 2.7) && (!p.veh || l.shop === "garage" || l.shop === "dealer")) {
           const c = clerks2.find((c2) => dist2(c2, l) < 8);
           const q4 = c && G.chars.find((h) => h.home === c);
           if (q4 && (q4.dead || q4.pose === "hands" || q4.pose === "cower")) continue;
-          near3 = { t: `Press E: ${l.name}`, fn: () => SHOP[l.shop]() };
-        } else if (l.biz && l.id !== "lodge" && d < 5 && !p.veh && !G.biz.includes(l.biz)) near3 = { t: `Press E to buy ${l.name} for ${money(l.price)}`, fn() {
+          near4 = { t: `Press E: ${l.name}`, fn: () => SHOP[l.shop]() };
+        } else if (l.biz && l.id !== "lodge" && d < 5 && !p.veh && !G.biz.includes(l.biz)) near4 = { t: `Press E to buy ${l.name} for ${money(l.price)}`, fn() {
           if (G.money < l.price) return ui3.help(`You need ${money(l.price)}.`);
           cash(-l.price);
           G.biz.push(l.biz);
@@ -71446,7 +71548,7 @@ function interact(dt) {
             if (ground(t3.x, t3.z, 1.2) > -0.6) q4 = t3;
           }
         }
-        if (q4) near3 = { t: "Press E to climb out", fn() {
+        if (q4) near4 = { t: "Press E to climb out", fn() {
           p.pos.x = q4.x;
           p.pos.z = q4.z;
           p.pos.y = q4.y;
@@ -71456,24 +71558,24 @@ function interact(dt) {
         } };
       }
       const f = G.benches.find((b) => Math.hypot(b[1] - p.pos.x, b[2] - p.pos.z) < 1.2);
-      if (!near3 && f && !p.veh && !p.emote) near3 = { t: "Press E to sit", fn() {
+      if (!near4 && f && !p.veh && !p.emote) near4 = { t: "Press E to sit", fn() {
         p.pos.x = f[1] + Math.sin(f[3]) * 0.1;
         p.pos.z = f[2] + Math.cos(f[3]) * 0.1;
         p.yaw = p.wantYaw = f[3];
         p.emote = "sit";
       } };
-      if (!near3 && p.veh && !story2.cur && Math.abs(p.veh.fwd) < 12) {
-        if (p.veh.type === "taxi") near3 = { t: "Press J to drive for Bay Cab", k: "KeyJ", fn: () => story2.side("taxi") };
-        if (p.veh.type === "police") near3 = { t: "Press J for vigilante work", k: "KeyJ", fn: () => story2.side("vigil") };
+      if (!near4 && p.veh && !story2.cur && Math.abs(p.veh.fwd) < 12) {
+        if (p.veh.type === "taxi") near4 = { t: "Press J to drive for Bay Cab", k: "KeyJ", fn: () => story2.side("taxi") };
+        if (p.veh.type === "police") near4 = { t: "Press J for vigilante work", k: "KeyJ", fn: () => story2.side("vigil") };
       }
     }
   }
-  if (!near3 && !G.player.veh && !G.player.dead && !G.cut && !G.over && !ui3.menuOpen && !(G.time - G.useT < 0.15) && nearVeh()) ui3.prompt("Press E to get in");
-  if (near3 && !ui3.menuOpen && !G.cut && !(G.time - G.useT < 0.15)) {
-    ui3.prompt(near3.t);
-    if (inp2.hit.has(near3.k || "KeyE") || inp2.touch && near3.k && inp2.hit.has("KeyE")) {
-      const f = near3.fn;
-      near3 = null;
+  if (!near4 && !G.player.veh && !G.player.dead && !G.cut && !G.over && !ui3.menuOpen && !(G.time - G.useT < 0.15) && nearVeh()) ui3.prompt("Press E to get in");
+  if (near4 && !ui3.menuOpen && !G.cut && !(G.time - G.useT < 0.15)) {
+    ui3.prompt(near4.t);
+    if (inp2.hit.has(near4.k || "KeyE") || inp2.touch && near4.k && inp2.hit.has("KeyE")) {
+      const f = near4.fn;
+      near4 = null;
       locT = 0.4;
       f();
     }
@@ -71560,6 +71662,7 @@ G.onJump = (t3) => {
 };
 G.frame = (dt) => {
   updateWorld(dt, G.camera);
+  doorStep(dt);
   G.night = night;
   cameraStep(dt);
   G.camera.updateMatrixWorld();
