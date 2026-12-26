@@ -45438,13 +45438,13 @@ var PADS = [
   // landmarks from the first map
   [955, 1535, -645, -270, 0],
   [880, 1485, 220, 740, 0],
-  [430, 960, 880, 1270, 3],
+  [430, 960, 852, 1270, 3],
   [1070, 1320, 1065, 1300, 0],
   [1700, 1940, 230, 560, 5],
   [175, 580, 1330, 1600, 0],
   [-435, 270, 785, 1260, 0],
   [-1440, -1110, -330, -70, 0],
-  [-130, 20, -1275, -1200, 92],
+  [-105, -8, -1310, -1262, 92],
   [670, 740, -1475, -1400, 96],
   [-1240, -1190, 1120, 1180, 14],
   [-115, -65, -1535, -1490, 186],
@@ -46064,6 +46064,10 @@ function drawHighways({ mats: mats4, height: height3, lamps: lamps2, addCol: add
       const i1 = Math.min(i0 + CH, P6.length - 1), top = new Strip(), con = new Strip();
       top.add(lay(P6, i0, i1, d.main ? [[-h, 0, 0], [0, 0.05, 0.5], [h, 0, 1]] : [[-h, 0, 0], [h, 0, 1]], d.ramp ? 0.02 : 0));
       top.mesh(d.ramp ? rampM : d.two ? roadM : deckM);
+      const gy = (p, o) => height3(p.x + p.nx * o, p.z + p.nz * o), wall = (i) => {
+        const c = [i, i + 1].flatMap((j) => [P6[j].y - gy(P6[j], -h), P6[j].y - gy(P6[j], h), P6[j].y - gy(P6[j], 0)]);
+        return Math.min(...c) < 3.4 && Math.max(...c) > 0.25 && Math.max(...c) < 7 && gy(P6[i], 0) > -0.6;
+      };
       const side = (i) => {
         const p = P6[i], g2 = Math.min(height3(p.x, p.z), height3(p.x + p.nx * h, p.z + p.nz * h), height3(p.x - p.nx * h, p.z - p.nz * h));
         return p.y - g2;
@@ -46084,6 +46088,20 @@ function drawHighways({ mats: mats4, height: height3, lamps: lamps2, addCol: add
         if (Math.max(side(i), side(i + 1)) > 0.9) {
           const y = d.ramp ? -0.02 : -0.02, r = lay(P6, i, i + 1, d.main ? [[-h - 0.05, 0.9, 0], [-h - 0.05, -0.55, 0.3], [-h * 0.62, -0.75, 1.5], [-h * 0.5, -t3, 1.9], [h * 0.5, -t3, 5], [h * 0.62, -0.75, 5.4], [h + 0.05, -0.55, 6.6], [h + 0.05, 0.9, 6.9]] : [[-h - 0.05, 0.9, 0], [-h - 0.05, -0.4, 0.3], [-h * 0.6, -t3, 1], [h * 0.6, -t3, 2], [h + 0.05, -0.4, 2.6], [h + 0.05, 0.9, 3]], y);
           con.add(r);
+        }
+      }
+      for (let i = i0; i < i1; i++) {
+        if (!wall(i)) continue;
+        for (const sg of [-1, 1]) {
+          const r = [i, i + 1].map((j) => {
+            const p = P6[j], g2 = Math.min(gy(p, sg * h) - 0.8, p.y - 0.1);
+            return [[p.x + p.nx * sg * h, p.y - 0.03, p.z + p.nz * sg * h, 0, p.s / 15], [p.x + p.nx * sg * h, g2, p.z + p.nz * sg * h, (p.y - g2) / 5, p.s / 15]];
+          });
+          con.add(sg > 0 ? r : r.map((q4) => q4.reverse()));
+        }
+        for (const [j, e3] of [[i, i > 0 && !wall(i - 1)], [i + 1, i < P6.length - 2 && !wall(i + 1)]]) if (e3) {
+          const p = P6[j], v2 = (o, y) => [p.x + p.nx * o, y, p.z + p.nz * o, o / 5, y / 5];
+          con.add([[v2(-h, p.y - 0.1), v2(h, p.y - 0.1)], [v2(-h, gy(p, -h) - 0.8), v2(h, gy(p, h) - 0.8)]]);
         }
       }
       con.mesh(conc, d.ramp ? 13223613 : 13815492, { cast: true, flat: true });
@@ -46203,13 +46221,23 @@ function drawRoads(mats4, height3) {
   for (const r of roads) {
     const P6 = r.P, n = Math.ceil(P6.len / 4), W2 = r.w / 2;
     for (let k0 = 0; k0 < n; k0 += 90) {
-      const s = new Strip(), rows = [];
-      for (let k = k0; k <= Math.min(k0 + 90, n); k++) {
-        const p = along(P6, P6.len * k / n), row = [];
-        for (let a = 0; a <= 4; a++) {
-          const o = lerp2(-W2, W2, a / 4), x = p.x + p.nx * o, z = p.z + p.nz * o;
-          row.push([x, height3(x, z) + 0.09, z, a / 4, p.s / 15]);
+      const s = new Strip(), k1 = Math.min(k0 + 90, n), at3 = (k, a, m) => {
+        const p = along(P6, P6.len * k / n), o = lerp2(-W2, W2, a / m), x = p.x + p.nx * o, z = p.z + p.nz * o;
+        return [x, height3(x, z) + 0.09, z, a / m, p.s / 15];
+      };
+      let fine = 1;
+      for (let k = k0; k < k1 && fine < 3; k++) for (let a = 0; a < 4; a++) {
+        const q4 = at3(k + 0.5, a + 0.5, 4), e3 = q4[1] - (at3(k, a, 4)[1] + at3(k + 1, a, 4)[1] + at3(k, a + 1, 4)[1] + at3(k + 1, a + 1, 4)[1]) / 4;
+        if (e3 > 0.12) {
+          fine = 3;
+          break;
         }
+        if (e3 > 0.05) fine = 2;
+      }
+      const rows = [];
+      for (let k = k0 * fine; k <= k1 * fine; k++) {
+        const row = [];
+        for (let a = 0; a <= 4 * fine; a++) row.push(at3(k / fine, a, 4 * fine));
         rows.push(row);
       }
       s.add(rows);
@@ -46896,7 +46924,7 @@ function buildPlaces(K) {
     addCol2(lx, lz - 8, 3.4, 30, LAKE.y - 2, LAKE.y + 0.6, "pier");
   }
   function mountain() {
-    const x = -55, z = -1258, y = 92;
+    const x = -55, z = -1284, y = 92;
     bldg2(x, z, 44, 18, 9, { y0: y, wall: "wood", c: 11040336, fl: 4.2, bay: 4, ww: 2.6, wh: 2.6, fr: 15919318, gear: false, band: false });
     {
       const s = new three_module_exports.Shape();
@@ -47082,7 +47110,7 @@ function buildPlaces(K) {
   }
   function country() {
     const Q3 = G.lite ? 0.55 : 1, free = (x, z, r) => nearestRoad2({ x, z }).d > r && G.clearOf(x, z, 6);
-    const pad = (x, z) => x > -150 && x < 60 && z > -1290 && z < -1190 || x > 655 && x < 755 && z > -1490 && z < -1385 || Math.hypot(x - LAKE.x, (z - LAKE.z) * 1.2) < LAKE.r + 10;
+    const pad = (x, z) => x > -150 && x < 60 && z > -1325 && z < -1190 || x > 655 && x < 755 && z > -1490 && z < -1385 || Math.hypot(x - LAKE.x, (z - LAKE.z) * 1.2) < LAKE.r + 10;
     for (let k = 0; k < 1500 * Q3; k++) {
       let x, z;
       if (R2() < 0.55) {
@@ -69711,6 +69739,7 @@ function cell(i, j, kind) {
         }
         y = height(x, z) - 0.02;
         if (y < -1) continue;
+        if (deckAt(x, z, y + 3) > y || onTrack(x, z)) continue;
       }
       out2.push(x, y, z, rot2, h, rk, t3, hue);
     }
@@ -69720,6 +69749,7 @@ function cell(i, j, kind) {
   cells3.set(k, c);
   return c;
 }
+var onTrack = (x, z) => x > 440 && x < 930 && z > 860 && z < 1275 && (x > 538 && x < 742 && z > 877 && z < 895 || G.track.some((p) => Math.hypot(p.x - x, p.z - z) < 9.6));
 var busy2 = (x, z) => G.clearOf && !G.clearOf(x, z, 0.25);
 function clumps() {
   const P6 = [], T = [], N8 = [], I4 = [];
@@ -71363,7 +71393,7 @@ function begin2(mode2, slot2, fresh) {
   G.later(2.5, startWanted);
 }
 G.mpMenu = mpMenu;
-Object.assign(window, { FTD: { Net: net_exports, Geo: geo_exports, Save: save_exports, G, World: world_exports, Sim: sim_exports, Models: models_exports, Audio: audio_exports, Police: police_exports, Player: player_exports, War: war_exports, Story: story_exports, Ui: ui_exports, THREE: three_module_exports, begin: begin2, tap } });
+Object.assign(window, { FTD: { models, Net: net_exports, Geo: geo_exports, Save: save_exports, G, World: world_exports, Sim: sim_exports, Models: models_exports, Audio: audio_exports, Police: police_exports, Player: player_exports, War: war_exports, Story: story_exports, Ui: ui_exports, THREE: three_module_exports, begin: begin2, tap } });
 boot();
 </script>
 </body>
