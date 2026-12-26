@@ -56,4 +56,4 @@ Also used (found through public GitHub projects that list their licences):
 
 **Public domain (CC0)**: Poly Haven and ambientCG: ground, road, brick, plaster and wood textures, trees, rocks, benches and street props. 3dmodelscc0: guns.
 
-**Engine**: three.js, MIT licence. Font: Big Shoulders Display, SIL Open Font License.
+**Engine**: three.js, MIT licence. Multiplayer: Trystero, MIT licence. Font: Big Shoulders Display, SIL Open Font License.
