@@ -67713,7 +67713,7 @@ function initUi() {
     mv.s = clamp2(mv.s * Math.exp(-e3.deltaY * 14e-4), 0.16, 5);
     drawMap2();
   }, { passive: false });
-  addEventListener("resize", () => ui.mapOpen && drawMap2());
+  addEventListener("fit", () => ui.mapOpen && drawMap2());
 }
 var hudT = 0;
 var set = (e3, k, v2) => {
@@ -67822,7 +67822,7 @@ function bubble() {
       e3.textContent = q4[3];
     }
     e3.className = q4[4] ? "nm" : "";
-    e3.style.transform = `translate(-50%,-100%) translate(${(pv.x * 0.5 + 0.5) * innerWidth}px,${(-pv.y * 0.5 + 0.5) * innerHeight}px)`;
+    e3.style.transform = `translate(-50%,-100%) translate(${(pv.x * 0.5 + 0.5) * G.vw}px,${(-pv.y * 0.5 + 0.5) * G.vh}px)`;
   });
 }
 var tLast = "";
@@ -71062,13 +71062,30 @@ var render = G.render = () => {
   if (composer && !G.lite && G.settings.quality !== "low") composer.render();
   else renderer.render(G.scene, G.camera);
 };
+var fit = () => {
+  const l = $3("look");
+  if (!renderer || !G.sun || !l.clientWidth || l.clientWidth === G.vw && l.clientHeight === G.vh) return;
+  if (scrollX || scrollY) scrollTo(0, 0);
+  G.applyQuality();
+  dispatchEvent(new Event("fit"));
+};
+for (const e3 of ["resize", "orientationchange", "pageshow"]) addEventListener(e3, () => {
+  fit();
+  for (const t3 of [120, 400, 900]) setTimeout(fit, t3);
+});
+window.visualViewport?.addEventListener("resize", fit);
+setInterval(fit, 500);
 G.applyQuality = () => {
   const q4 = G.settings.quality, d = devicePixelRatio || 1;
   renderer.setPixelRatio(G.lite ? Math.min(d, G.tiny ? 1 : q4 === "low" ? 1.1 : 1.5) : q4 === "high" ? Math.min(d, 1.75) : q4 === "medium" ? Math.min(d, 1.1) : Math.min(d, 0.8));
-  renderer.setSize(innerWidth, innerHeight);
+  G.vw = $3("look").clientWidth || innerWidth;
+  G.vh = $3("look").clientHeight || innerHeight;
+  renderer.setSize(G.vw, G.vh);
+  G.camera.aspect = G.vw / G.vh;
+  G.camera.updateProjectionMatrix();
   if (composer) {
     composer.setPixelRatio(renderer.getPixelRatio());
-    composer.setSize(innerWidth, innerHeight);
+    composer.setSize(G.vw, G.vh);
   }
   renderer.shadowMap.enabled = q4 !== "low";
   const s = q4 === "high" ? 2048 : 1024;
@@ -71183,11 +71200,6 @@ function initInput() {
       inp2.lmb = inp2.rmb = false;
       pause();
     }
-  });
-  addEventListener("resize", () => {
-    G.camera.aspect = innerWidth / innerHeight;
-    G.camera.updateProjectionMatrix();
-    G.applyQuality();
   });
   initTouch(tap);
   $3("look").addEventListener("click", () => {
