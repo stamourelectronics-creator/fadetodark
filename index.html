@@ -47651,9 +47651,13 @@ var b1 = (b) => {
   g2.setIndex(q4.i.list());
   return g2;
 };
+var SK = G.lite ? 0.5 : 1;
 function sign2(text, x, y, z, w, h, color, rot2 = 0, sub2) {
   const col2 = "#" + new three_module_exports.Color(color).getHexString();
-  const t3 = canvasTex(1024, Math.round(1024 * h / w), (g2, W2, HH) => {
+  const t3 = canvasTex(1024 * SK, Math.round(1024 * SK * h / w), (g2, W2, HH) => {
+    W2 /= SK;
+    HH /= SK;
+    g2.scale(SK, SK);
     g2.clearRect(0, 0, W2, HH);
     g2.fillStyle = "rgba(8,8,18,.9)";
     g2.fillRect(0, 0, W2, HH);
@@ -47666,10 +47670,10 @@ function sign2(text, x, y, z, w, h, color, rot2 = 0, sub2) {
     g2.textAlign = "center";
     g2.textBaseline = "middle";
     g2.shadowColor = col2;
-    g2.shadowBlur = 34;
+    g2.shadowBlur = 34 * SK;
     g2.fillStyle = "#fff";
     g2.fillText(text, W2 / 2, HH * (sub2 ? 0.4 : 0.53));
-    g2.shadowBlur = 14;
+    g2.shadowBlur = 14 * SK;
     g2.fillStyle = col2;
     g2.fillText(text, W2 / 2, HH * (sub2 ? 0.4 : 0.53));
     g2.globalAlpha = 0.75;
