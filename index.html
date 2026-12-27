@@ -49677,6 +49677,7 @@ function regModel(name, parts, o = {}) {
   models[name] = { name, items: [], tree: false, big: o.big, r: s.length() / 2, cy: (b.min.y + b.max.y) / 2, parts, lod: null, ...o };
   addFar(models[name]);
 }
+var hasModel = (n) => !!models[n];
 var mt = new three_module_exports.Matrix4();
 var q = new three_module_exports.Quaternion();
 var e = new three_module_exports.Euler(0, 0, 0, "YXZ");
@@ -51883,6 +51884,11 @@ function buildPlaces(K) {
 }
 
 // src/world.js
+function wallGuns() {
+  if (hasModel("v_rifle")) return;
+  const m = new three_module_exports.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.45 });
+  for (const k of GUNS) regModel("v_" + k, [{ g: heldGun(k), m }]);
+}
 var R = rng(20261224);
 var SEA = -1.6;
 var WORLD = 2e3;
@@ -52615,8 +52621,9 @@ function shop(x, z, name, color, kind, sub2) {
       C3(s * 8.9, 5.7, 1.5, 1, 2.2);
     }
     C3(0, 5.9, 14.4, 0.6, 1);
-    ["w_rifle", "w_ak", "w_shotgun", "w_sniper", "w_smg", "w_shotgun", "w_ak", "w_rifle", "w_rifle", "w_smg", "w_sniper", "w_ak"].forEach((g2, k) => put(g2, x - 5.4 + k % 4 * 3.6, y + 1.45 + (k / 4 | 0) * 0.85, zb + 0.5, Math.PI / 2, 1.25));
-    for (let k = 0; k < 5; k++) put("w_pistol", x - 0.6 + k * 0.7, y + 1.12, cz2 - 2.2, Math.PI / 2, 1, { rz: 1.5 });
+    wallGuns();
+    ["v_rifle", "v_vesper", "v_shotgun", "v_sniper", "v_smg", "v_shotgun", "v_vesper", "v_rifle", "v_rifle", "v_smg", "v_sniper", "v_vesper"].forEach((g2, k) => put(g2, x - 5.4 + k % 4 * 3.6, y + 1.45 + (k / 4 | 0) * 0.85, zb + 0.5, Math.PI / 2, 1.25));
+    for (let k = 0; k < 5; k++) put("v_pistol", x - 0.6 + k * 0.7, y + 1.12, cz2 - 2.2, Math.PI / 2, 1, { rz: 1.5 });
   }
   if (kind === "clothes") {
     for (const s of [-1, 1]) {
@@ -59431,7 +59438,6 @@ __export(player_exports, {
   give: () => give,
   initPlayer: () => initPlayer,
   inp: () => inp,
-  issueGuns: () => issueGuns,
   leaveVeh: () => leaveVeh,
   nearVeh: () => nearVeh,
   place: () => place2,
@@ -59439,6 +59445,7 @@ __export(player_exports, {
   setLook: () => setLook,
   shootPlayer: () => shootPlayer,
   switchHero: () => switchHero,
+  takeBackGuns: () => takeBackGuns,
   throwGrenade: () => throwGrenade,
   toggleSpecial: () => toggleSpecial
 });
@@ -59477,13 +59484,16 @@ function initPlayer() {
   p.weapon = "fist";
   p.special = 100;
   p.outfits = {};
-  issueGuns(p);
   headL = new three_module_exports.SpotLight(16773072, 0, 70, 0.55, 0.6, 1.1);
   headT = headL.target;
   G.scene.add(headL, headT);
 }
-function issueGuns(p) {
-  for (const k of GUNS) p.inv[k] ||= { mag: W[k].mag, ammo: W[k].ammo };
+function takeBackGuns(inv2) {
+  if (!inv2.vesper) return;
+  for (const k of GUNS) {
+    const i = inv2[k], w = W[k];
+    if (i && i.mag + i.ammo <= w.mag + w.ammo + (k === "pistol" ? 60 : 0)) delete inv2[k];
+  }
 }
 var give = (w, ammo) => {
   const p = G.player, T = W[w], i = p.inv[w];
@@ -75910,7 +75920,7 @@ G.save = (slot2 = G.slot) => {
   if (p.dead || G.over) return false;
   G.heroPos[p.hero] = [p.pos.x, p.pos.z, p.yaw];
   keepCars();
-  const s = { v: 2, at: Date.now(), hero: p.hero, inv: p.inv, wep: p.weapon, outfits: p.outfits, armor: p.armor, hp: p.hp, stats: G.stats, uniform: !!G.uniform };
+  const s = { v: 2, gv: 1, at: Date.now(), hero: p.hero, inv: p.inv, wep: p.weapon, outfits: p.outfits, armor: p.armor, hp: p.hp, stats: G.stats, uniform: !!G.uniform };
   for (const k of KEEP2) if (k !== "uniform") s[k] = G[k];
   s.money = Math.round(G.money);
   const v3 = p.veh || G.lastVeh;
@@ -75947,7 +75957,7 @@ function load2(s) {
   Object.assign(G.stats, s.stats);
   p.hero = s.hero;
   p.inv = s.inv;
-  issueGuns(p);
+  if (!s.gv) takeBackGuns(p.inv);
   p.outfits = s.outfits || {};
   p.armor = s.armor || 0;
   if (s.hp > 0) p.hp = Math.max(s.hp, 30);
@@ -76002,7 +76012,6 @@ function startSlot(m, i, fresh) {
   G.cars = [];
   G.progress = STORY.length;
   G.hour = 10;
-  give("pistol", 60);
   equip("fist");
   goHome();
   const k = homeKerb();
