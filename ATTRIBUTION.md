@@ -56,4 +56,8 @@ Also used (found through public GitHub projects that list their licences):
 
 **Public domain (CC0)**: Poly Haven and ambientCG: ground, road, brick, plaster and wood textures, trees, rocks, benches and street props. 3dmodelscc0: guns.
 
-**Engine**: three.js, MIT licence. Multiplayer: Trystero, MIT licence. Font: Big Shoulders Display, SIL Open Font License.
+**Engine**: three.js, MIT licence, with this game's own changes to its shadows, shading and reflections. Multiplayer: Trystero, MIT licence. Font: Big Shoulders Display, SIL Open Font License.
+
+**New York streets**: building outlines © OpenStreetMap contributors, through Overture Maps, Open Database Licence (https://www.openstreetmap.org/copyright). Building heights and shapes measured from the USGS 3DEP laser survey of New York (public domain). The small extract used by the game (block outlines and heights) is offered under the same Open Database Licence. No names or addresses are included.
+
+**Sounds**: made for this game by computer synthesis. The gunshots are layered on the recordings that came with the game's own gun set.
