@@ -6,7 +6,7 @@
   var KEY = 'ftd-ar-settings';
   var DEF = {
     ipd: 63, screenWidth: 104, eyeScale: 1, fov: 70, sens: 1, hudScale: 0.6,
-    mirrorX: false, flipY: false, swapEyes: false, headRoll: true,
+    picture: 'rotate', swapEyes: false, headRoll: true,
     firstPerson: true, snapTurn: true, snapAngle: 30, buttonLayout: 'nintendo',
   };
   function load() {
@@ -64,6 +64,18 @@
     AR.roll = s.headRoll ? h.roll : 0;
   }
   function recenter() { last = null; toast('Re-centred'); }
+
+  // How the headset's optics change the picture, and the opposite transform we apply so it looks right.
+  var PICTURE = { normal: [1, 1, 'Normal'], mirror: [-1, 1, 'Mirror (left-right)'], flip: [1, -1, 'Flip (upside down)'], rotate: [-1, -1, 'Rotate 180°'] };
+  var PICTURE_ORDER = ['rotate', 'normal', 'mirror', 'flip'];
+  function cyclePicture() {
+    s.picture = PICTURE_ORDER[(PICTURE_ORDER.indexOf(s.picture) + 1) % PICTURE_ORDER.length];
+    save(); key = ''; placeEyes();
+    var msg = 'Headset picture: ' + PICTURE[s.picture][2];
+    try { FTD.Ui.ui.note(msg); } catch (e) { }
+    toast(msg);
+  }
+  AR.cyclePicture = cyclePicture;
 
   // ---------------- stereo rendering ----------------
   var eyes = null, rects = [], key = '', qRoll, vRight;
@@ -150,7 +162,8 @@
   }
   function placeEyes() {
     if (!root || !rects.length) return;
-    root.style.transform = 'scale(' + (s.mirrorX ? -1 : 1) + ',' + (s.flipY ? -1 : 1) + ')';
+    var P = PICTURE[s.picture] || PICTURE.normal;
+    root.style.transform = 'scale(' + P[0] + ',' + P[1] + ')';
     var canvas = FTD.G && FTD.G.renderer && FTD.G.renderer.domElement;
     if (canvas) canvas.style.transform = root.style.transform;
     for (var i = 0; i < 2; i++) {
@@ -179,7 +192,7 @@
   }
 
   // ---------------- Joy-Con / gamepad ----------------
-  var prev = [], held = {}, snapArmed = true, padActive = false;
+  var prev = [], held = {}, snapArmed = true, padActive = false, minusT = 0, minusDone = false;
   function face() { return s.buttonLayout === 'nintendo' ? { A: 1, B: 0, X: 3, Y: 2 } : { A: 0, B: 1, X: 2, Y: 3 }; }
   function pads() {
     if (AR.fakePad) return [AR.fakePad];
@@ -240,7 +253,8 @@
       if (!veh && edge(5)) tap('KeyR');
       if (!veh && edge(4)) tap('KeyG');
       if (edge(9)) tap('KeyP');
-      if (edge(8)) { if (AR.on) recenter(); else tap('KeyM'); }
+      if (down(8)) { if (!minusT) minusT = performance.now(); if (AR.on && performance.now() - minusT > 1200 && !minusDone) { minusDone = true; cyclePicture(); } }
+      else { if (prev[8] && !minusDone) { if (AR.on) recenter(); else tap('KeyM'); } minusT = 0; minusDone = false; }
       if (edge(12)) tap('ArrowUp');
       if (edge(13)) tap('KeyX');
       if (edge(14)) { if (veh) tap('KeyQ'); else weaponScroll(-1); }
@@ -294,7 +308,7 @@
     ['eyeScale', 'Eye view size', 0.6, 1, 0.02], ['fov', 'Field of view (°)', 45, 100, 1],
     ['sens', 'Head look sensitivity', 0.5, 2, 0.05], ['hudScale', 'HUD size', 0.35, 1, 0.05],
     ['snapAngle', 'Snap turn angle (°)', 15, 90, 5],
-    ['mirrorX', 'Mirror horizontally (reflector headsets)'], ['flipY', 'Flip vertically'], ['swapEyes', 'Swap left/right eyes'],
+    ['swapEyes', 'Swap left/right eyes'],
     ['headRoll', 'Tilt the view with your head'], ['firstPerson', 'Switch to first-person in AR'], ['snapTurn', 'Right stick snap turn in AR'],
   ];
   var panel = null;
@@ -309,11 +323,13 @@
       if (r.length > 2) h += '<label class="r"><span>' + r[1] + '</span><input type="range" data-k="' + k + '" min="' + r[2] + '" max="' + r[3] + '" step="' + r[4] + '" value="' + s[k] + '"><output>' + s[k] + '</output></label>';
       else h += '<label class="r"><span>' + r[1] + '</span><input type="checkbox" data-k="' + k + '"' + (s[k] ? ' checked' : '') + '><span></span></label>';
     });
+    h += '<label class="r"><span>Headset picture (if text is upside down or left/right feels backwards, change this)</span><select data-k="picture">' + PICTURE_ORDER.map(function (k) { return '<option value="' + k + '">' + PICTURE[k][2] + '</option>'; }).join('') + '</select><span></span></label>';
     h += '<label class="r"><span>Joy-Con face buttons</span><select data-k="buttonLayout"><option value="nintendo">Nintendo labels (A = right)</option><option value="position">Xbox positions (A = bottom)</option></select><span></span></label>';
-    h += '<p>Joy-Con: head = look/aim · ZR fire (gas in cars) · ZL aim (brake) · R reload (fire in cars) · L grenade · A jump/handbrake · B crouch · X enter/exit car · Y use (horn in cars) · D-pad ◀▶ weapons (radio in cars) · ▲ phone · ▼ special · R-stick click first-person · + pause · − re-centre. Menus: D-pad/stick + A, B to go back.</p>';
+    h += '<p>Joy-Con: head = look/aim · ZR fire (gas in cars) · ZL aim (brake) · R reload (fire in cars) · L grenade · A jump/handbrake · B crouch · X enter/exit car · Y use (horn in cars) · D-pad ◀▶ weapons (radio in cars) · ▲ phone · ▼ special · R-stick click first-person · + pause · − re-centre (hold − to change the headset picture). Menus: D-pad/stick + A, B to go back.</p>';
     h += '<div class="b"><button data-a="reset">Reset</button><button data-a="toggle">' + (AR.on ? 'Turn AR off' : 'Turn AR on') + '</button><button data-a="close">Done</button></div>';
     panel.innerHTML = h;
-    panel.querySelector('select').value = s.buttonLayout;
+    panel.querySelector('select[data-k=buttonLayout]').value = s.buttonLayout;
+    panel.querySelector('select[data-k=picture]').value = s.picture;
     panel.oninput = panel.onchange = function (e) {
       var t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
       s[k] = t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value;
